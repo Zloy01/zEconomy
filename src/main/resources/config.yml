@@ -1,0 +1,163 @@
+#
+# zEconomy - плагин экономики
+# Автор: t.me/x_zloy
+#
+
+# Встроенные плейсхолдеры (работают БЕЗ PlaceholderAPI):
+#   %zeconomy_balance%           - баланс игрока (пример: 1234567)
+#   %zeconomy_balance_formatted% - форматированный баланс (пример: 1.234.567)
+#   %zeconomy_balance_<ник>%     - баланс указанного игрока по нику (в т.ч. офлайн)
+#   %zeconomy_balance_formatted_<ник>% - форматированный баланс игрока по нику
+#   %zeconomy_have_<сумма>%      - "allow" или "deny" - хватает ли денег
+#   %zeconomy_top_position%      - позиция игрока в топе балансов
+#   %zeconomy_top_name_<n>%      - ник игрока на n-м месте топа
+#   %zeconomy_top_balance_<n>%   - баланс игрока на n-м месте топа
+# Топ кэшируется (top-cache-seconds), n - любое число от 1 до размера кэша (по умолчанию 100)
+# Другие плагины подключают их через ServicesManager (класс EcoPlaceholders).
+#
+# Если установлен PlaceholderAPI, эти же плейсхолдеры работают и через него
+
+# Заменять плейсхолдеры %zeconomy_...% в сообщениях чата игроков
+# (работает без PlaceholderAPI; отключите, если не нужно)
+chat-placeholders: true
+
+# Писать изменения баланса в базу сразу же (true),
+# а не при выходе игрока / остановке сервера (false)
+save-instantly: true
+
+# Автосохранение балансов всех игроков каждые N секунд (0 - выключено).
+# Защита от потери балансов при краше сервера, если save-instantly выключен
+autosave-seconds: 300
+
+# Кэш балансов офлайн-игроков в секундах (0 - выключен).
+# Ускоряет частые запросы баланса по нику (scoreboard и т.п.)
+offline-cache-seconds: 60
+
+# Как часто обновлять кэш топа балансов, в секундах (0 - только по запросу /zbalancetop)
+top-cache-seconds: 60
+
+# Сколько рублей новый игрок получает при первом входе
+starting-balance: 0
+
+# Максимальный баланс игрока (0 - без лимита)
+max-balance: 0
+
+# Минимальная сумма для /zeconomy set (защита от опечаток)
+min-set-amount: 0
+
+# Записывать все операции give/take/set/pay в файл logs/economy.log
+log:
+  # Включить запись в файл
+  operations: true
+  # Дублировать каждую операцию в консоль
+  console: false
+
+# Передача денег между игроками
+pay:
+  # Включить команду /pay
+  enabled: true
+  # Минимальная сумма перевода
+  min-amount: 1
+
+# Ответы плейсхолдеров при ошибках в значении
+placeholder:
+  # Нечисловое значение там, где ждётся число
+  # (%zeconomy_have_<сумма>%, %zeconomy_top_name_<n>%, %zeconomy_balance_<ник>%...)
+  error-number: "{неверный формат числа}"
+  # Неизвестный плейсхолдер
+  error-format: "{неверный формат}"
+
+# Тип хранилища: sqlite или mysql
+# Смена типа требует перезапуска сервера!
+# (или используйте /zeconomy migrate <sqlite|mysql> для переноса данных)
+database:
+  type: sqlite
+
+  # Настройки SQLite (файл создаётся в папке плагина)
+  sqlite:
+    file: "database.db"
+
+  # Настройки MySQL
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: "zeconomy"
+    user: "root"
+    password: ""
+
+  # Названия таблиц (общие для обоих типов)
+  table:
+    players: "players"
+    history: "history"
+
+message:
+  # Склонение валюты: 1 рубин / 2 рубина / 5 рублей
+  vault:
+    one: "рубин"
+    two: "рубина"
+    others: "рубинов"
+
+  permission: "§c§lОШИБКА §8› §fУ тебя нет прав для этой команды!"
+  error-format: "§c§lОШИБКА §8› §fВведен неправильный формат суммы рубинов"
+  help:
+  - ""
+  - " &8▪ &e/zbalance [игрок] &f- узнать баланс игрока"
+  - " &8▪ &e/zbalance top &f- топ-10 богатейших игроков"
+  - " &8▪ &e/zbalance pay [игрок] [сумма] &f- передать рубины игроку"
+  - " &8▪ &e/zeconomy take [игрок] [сумма] &f- изъять рубины у игрока"
+  - " &8▪ &e/zeconomy give [игрок] [сумма] &f- выдать рубины игроку"
+  - " &8▪ &e/zeconomy set [игрок] [сумма] &f- установить баланс игроку"
+  - " &8▪ &e/zeconomy giveall [сумма] &f- выдать рубины всем онлайн"
+  - " &8▪ &e/zeconomy history [игрок] [страница] &f- история операций"
+  - " &8▪ &e/zeconomy migrate [sqlite|mysql] &f- перенести базу"
+  - " &8▪ &e/zeconomy export &f- выгрузить балансы в CSV"
+  - " &8▪ &e/zeconomy import &f- загрузить балансы из CSV"
+  - " &8▪ &e/zeconomy reload &f- перезагрузить конфиг"
+  reload: "§6§lСЕРВЕР §8› §fКонфигурация перезагружена."
+  balance:
+    me: "§6§lСЕРВЕР §8› §fБаланс: &c%balance% %vault-format%"
+    console: "§6§lСЕРВЕР §8› §fИспользуйте команду &e/zbalance [игрок]"
+    other: "§6§lСЕРВЕР §8› §fБаланс игрока &e%player%&f: &c%balance% %vault-format%"
+  admin:
+    give: "§6§lСЕРВЕР §8› §fИгроку &e%player%&f выдано &c%amount% %vault-format%"
+    take: "§6§lСЕРВЕР §8› §fУ игрока &e%player%&f изъято &c%amount% %vault-format%"
+    set: "§6§lСЕРВЕР §8› §fИгроку &e%player%&f установлен баланс на &c%amount% %vault-format%"
+  min-set: "§c§lОШИБКА §8› §fМинимальная сумма для set: &c%min%"
+
+  top:
+    loading: "§6§lСЕРВЕР §8› §fЗагружаем топ балансов..."
+    header: "§6§l――― §eТОП %size% БОГАТЕЙШИХ §6―――"
+    entry: " &e%position%. &f%player% &8- &c%balance% %vault-format%"
+    empty: "§6§lСЕРВЕР §8› §fТоп пока пуст."
+
+  pay:
+    usage: "§6§lСЕРВЕР §8› §fИспользуйте: &e/zbalance pay [игрок] [сумма]"
+    only-player: "§c§lОШИБКА §8› §fКоманда доступна только игрокам!"
+    disabled: "§c§lОШИБКА §8› §fПередача денег отключена на этом сервере."
+    min: "§c§lОШИБКА §8› §fМинимальная сумма перевода: &c%min%"
+    self: "§c§lОШИБКА §8› §fНельзя передать рубины самому себе!"
+    not-online: "§c§lОШИБКА §8› §fИгрок &e%player% &fне в сети."
+    not-enough: "§c§lОШИБКА §8› §fУ тебя не хватает рубинов!"
+    sent: "§6§lСЕРВЕР §8› §fТы передал &c%amount% %vault-format% игроку &e%player%"
+    received: "§6§lСЕРВЕР §8› §fИгрок &e%player% &fпередал тебе &c%amount% %vault-format%"
+
+  history:
+    usage: "§6§lСЕРВЕР §8› §fИспользуйте: &e/zeconomy history [игрок] [страница]"
+    header: "§6§l――― §eИстория операций &f%player% §7(стр. %page%/%pages%) §6―――"
+    entry: " &8▪ &e%time% &f%type% &7от &f%sender% &8: &c%amount% %vault-format%"
+    empty: "§6§lСЕРВЕР §8› §fИстория операций пуста."
+
+  giveall:
+    usage: "§6§lСЕРВЕР §8› §fИспользуйте: &e/zeconomy giveall [сумма]"
+    sent: "§6§lСЕРВЕР §8› §fВыдано &c%amount% %vault-format% игрокам: &e%count%"
+
+  migrate:
+    invalid: "§c§lОШИБКА §8› §fИспользуйте: &e/zeconomy migrate [sqlite|mysql]"
+    same: "§c§lОШИБКА §8› §fДанные уже хранятся в &e%target%&f."
+    start: "§6§lСЕРВЕР §8› §fПереносим базу в &e%target%&f..."
+    done: "§6§lСЕРВЕР §8› §fПеренос завершён: &e%players% &fигроков, &e%history% &fзаписей истории → &e%target%"
+    fail: "§c§lОШИБКА §8› §fПеренос не удался: &c%error%"
+
+  export: "§6§lСЕРВЕР §8› §fВыгружено балансов: &e%count% &8(&fbalances-export.csv&8)"
+  import: "§6§lСЕРВЕР §8› §fЗагружено балансов: &e%count%"
+  import-missing: "§c§lОШИБКА §8› §fФайл balances-import.csv не найден в папке плагина."

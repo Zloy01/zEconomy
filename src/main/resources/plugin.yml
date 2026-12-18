@@ -1,0 +1,42 @@
+name: zEconomy
+main: ru.zloy.eco.Main
+version: 3.0.1
+author: x_zloy
+description: Простая экономика с хранением в SQLite или MySQL
+# Ссылка на автора: t.me/x_zloy
+# Плейсхолдеры %zeconomy_...% работают без PlaceholderAPI (см. config.yml),
+# а при установленном PAPI доступны и через него
+softdepend: [PlaceholderAPI]
+# Серверы 1.8-1.12 незнакомы с этим полем и просто игнорируют его
+api-version: 1.13
+
+commands:
+  zbalance:
+    description: Баланс, топ и переводы денег
+    usage: /zbalance [top|pay|игрок]
+    aliases: [coins, zloybalance, zloymoney, balancez, zmoney, moneyz, zbal]
+
+  zeconomy:
+    description: Управление балансами (give/take/set/giveall/history/migrate/export/import/reload)
+    usage: /zeconomy <take|give|set|giveall|history|migrate|export|import|reload> [аргументы]
+    permission: zeconomy.admin
+    aliases: [zloyeco, ecoz]
+
+permissions:
+  zeconomy.balance:
+    description: Просмотр баланса других игроков
+    default: op
+
+  # Передача денег между игроками (/pay)
+  zeconomy.pay:
+    description: Передача денег другому игроку
+    default: true
+
+  # Просмотр топа балансов (/zbalance top)
+  zeconomy.top:
+    description: Просмотр топа балансов
+    default: true
+
+  zeconomy.admin:
+    description: Административные команды экономики
+    default: op

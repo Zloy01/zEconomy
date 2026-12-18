@@ -1,0 +1,18 @@
+# Артефакты сборки
+target/
+dependency-reduced-pom.xml
+
+# Готовые jar (собираются в target/ и копируются в корень build.bat)
+*.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Системные файлы
+Thumbs.db
+.DS_Store
